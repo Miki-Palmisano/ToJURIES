@@ -51,38 +51,10 @@ class ReportScores(BaseModel):
 _TIE_ALIASES = {"TIE", "TIED", "DRAW", "EQUAL"}
 
 
-class Comparison(BaseModel):
-    # Restricted to "A", "B" or "TIE" (after normalisation), instead of any string.
-    better_temporal_analysis: Choice | None = None
-    better_overall: Choice | None = None
-    # Free-text explanation of the verdict.
-    verdict: str = ""
-
-    # Normalise the answer before validation, so "a", " Report B ", "tie" or "Tied"
-    # are accepted; anything still not A/B/TIE makes validation fail instead of being
-    # silently turned into None later on.
-    @field_validator("better_temporal_analysis", "better_overall", mode="before")
-    @classmethod
-    def _normalise_choice(cls, v):
-        """
-        Normalise a "which report is better" answer.
-        :param v: raw value written by the model
-        :return: "A", "B", "TIE", None, or the cleaned value (which then fails validation)
-        """
-        if not isinstance(v, str):
-            return v
-        v = v.strip().upper()
-        v = re.sub(r"^REPORT[\s_]*", "", v)   # "REPORT A", "Report_B" -> "A", "B"
-        if v in ("", "NONE", "NULL", "N/A"):
-            return None
-        return "TIE" if v in _TIE_ALIASES else v
-
-
 class Verdict(BaseModel):
     # The two reports are required; the comparison is optional.
     report_A: ReportScores
     report_B: ReportScores
-    comparison: Comparison | None = None
 
 
 # =============================================================================

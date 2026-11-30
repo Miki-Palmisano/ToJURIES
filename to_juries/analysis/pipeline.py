@@ -20,7 +20,7 @@ from .tables import to_frames
 # Name of the "virtual judge" representing the mean of all real judges.
 JURY = "jury"
 # Dimensions on which the gain (second - first) is computed.
-GAIN_DIMS = ("overall", "mean", "temporal")
+GAIN_DIMS = ("overall", "mean", "temporal", "central", "language")
 # Dimensions on which agreement between judges is measured (subset of the above).
 AGREEMENT_DIMS = ("overall", "temporal")
 
@@ -291,7 +291,6 @@ def analyze(
     agreement.to_csv(out / "agreement.csv", index=False)  # agreement between judges
     flags.to_csv(out / "flags.csv", index=False)  # raw flags
     flag_summary.to_csv(out / "flags_summary.csv", index=False)  # summarised flags
-    votes.to_csv(out / "votes.csv", index=False)  # better_overall counts
 
     # ---------------------------------------------------------------------
     # 5i. Write the Markdown report

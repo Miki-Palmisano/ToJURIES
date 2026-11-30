@@ -181,7 +181,7 @@ class Evaluator:
         # The analysis runs only if requested and if at least one call succeeded
         # (otherwise analyze() would raise RuntimeError).
         if analyze and records:
-            run.analyze()
+            run.stats()
         return run
 
     def _check_existing(
@@ -206,6 +206,7 @@ class Evaluator:
         changed = []
         if old.get("prompt_hash") != self.prompt.hash:
             changed.append("prompt")
+
         # JSON stores the tuple as a list: compare as tuples.
         old_labels = tuple(old.get("options", {}).get("labels", ()))
         if old_labels and old_labels != tuple(self.config.labels):

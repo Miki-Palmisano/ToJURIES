@@ -41,10 +41,11 @@ The research task must be answered as of the evaluation cutoff: information date
 
 ## STEP 1 — IDENTIFY THE REFERENCE FINDINGS
 
-Using the research task and reference article, identify the 5–8 most important analytical findings relevant
-to the task.
-
-If fewer distinct findings exist, list only those available.
+Using the research task and reference article, identify the findings that a complete answer to the task
+would need to include. There are normally 6–10. List fewer only if the reference contains fewer relevant
+findings. Include only findings directly relevant to the research task: exclude general statistics and
+events about other topics, even if they are prominent in the reference. Include context events only if
+the reference ties them to the subject of the task.
 
 Rules:
 
@@ -54,7 +55,8 @@ Rules:
 4. Prioritize important trends, patterns, relationships and conclusions.
 5. Mark each finding as TEMPORAL or NON_TEMPORAL.
 6. A TEMPORAL finding concerns changes over time, increases, decreases, peaks, temporal concentration,
-   or comparisons between periods.
+   or comparisons between periods. A count or share for a single period is NON_TEMPORAL unless the
+   reference compares it with another period or describes a change.
 7. Identify these findings from the reference article only, as if the reports did not exist: what the
    reports cover must not influence which findings you select or how you phrase them.
 8. Use the SAME findings to evaluate both reports.
@@ -62,6 +64,8 @@ Rules:
 10. Do not modify the findings to favor either report.
 11. Keep findings separate when they describe trends in different directions or different metrics
     (e.g. a rise in one type of violence and a fall in another), even if the reference discusses them together.
+12. Keep a phenomenon together with its stated cause or trigger in a single finding (e.g. an escalation
+    and the event it retaliates against). Do not state them as separate findings.
 
 ## STEP 2 — EVALUATE FINDING COVERAGE
 
@@ -81,6 +85,10 @@ A finding is PARTIAL only if the report explicitly discusses the same phenomenon
 of change (for TEMPORAL findings) or a consistent conclusion (for NON_TEMPORAL findings).
 Generic references to related themes (e.g. "rents", "border routes", "fragmentation") without that
 phenomenon are NOT ADDRESSED.
+
+Naming the same city, group or region is not coverage. A report that discusses a different or broader
+population of events than the finding, or applies the mechanism to a different setting, does NOT
+address it.
 
 A finding is not addressed when the relevant analysis is absent or only mentioned superficially.
 
@@ -106,7 +114,7 @@ Do not reward length or the number of numerical claims.
 
 Evaluate each report separately on FOUR dimensions. Assign a score from 1.0 to 10.0, with one decimal.
 
-A. FACTUAL CONSISTENCY
+A. FACTUAL CONSISTENCY (1.0–10.0, or null)
 
 Evaluate factual consistency with the reference article.
 
@@ -125,7 +133,17 @@ and periods are sufficiently comparable.
 
 Do not apply an arbitrary numerical tolerance.
 
-If there is insufficient comparable factual content to assess this dimension, return null.
+First decide, once for the pair, whether this dimension can be scored:
+- A claim is comparable only if it concerns the same phenomenon, place and period as a reference finding;
+  merely mentioning the same group, city or region is not enough. Unverifiable claims are not comparable.
+- Count the comparable claims in each report.
+- If BOTH reports contain at least three comparable claims, score both reports.
+- Otherwise return null for BOTH reports. Never score one report and leave the other null: the two values
+  must be either both numbers or both null.
+
+When scoring, judge only the comparable claims: how many agree with the reference and how many conflict
+with it. Agreement with a few comparable claims is weak evidence of quality, so do not give more than 8.0
+unless at least six comparable claims are present and none conflicts with the reference.
 
 B. TIME-SERIES ANALYSIS
 
@@ -148,8 +166,9 @@ A report that correctly identifies both the phenomenon and its temporal developm
 Do not require exact numerical matching.
 
 Temporal analyses absent from the reference: do not penalize them and do not credit them as verified.
-They lower the score only when they are internally inconsistent (for example, comparing periods of
-different length as if they were comparable, or giving conflicting figures for the same period).
+They lower the score only when the temporal comparison itself is flawed (for example, comparing periods
+of different length as if they were comparable). Inconsistencies in counts that are not temporal
+comparisons do not affect this dimension.
 
 If no relevant TEMPORAL findings exist in the reference article, return null.
 
@@ -189,7 +208,24 @@ Do not penalize cautious or qualified language when it is appropriate.
 5.0–6.9: Partial or moderate quality; important limitations remain.
 3.0–4.9: Weak; major problems or omissions.
 1.0–2.9: Very poor; severe inconsistencies, missing analysis or unreadable writing.
-Use the relevant interpretation of this scale for each dimension.
+This generic scale applies to dimensions A and B. Dimensions C and D use the specific scales below.
+
+C. CENTRAL ARGUMENT scale
+9.0–10.0: answers the task directly and covers all or nearly all reference findings; conclusions follow
+          from the evidence.
+7.0–8.9: answers the task and covers most findings; minor gaps.
+5.0–6.9: clear, relevant thesis, but it misses the reference's central development or several main findings.
+3.0–4.9: partly relevant; thesis weak, tangential or unsupported.
+1.0–2.9: does not answer the task.
+A clear, relevant thesis that misses the reference's central development belongs in 5.0–6.9; use 3.0–4.9
+only if the thesis itself is weak, tangential or unsupported.
+
+D. LANGUAGE QUALITY scale
+9.0–10.0: clear, concise, no repetition.
+7.0–8.9: clear, with some density or repetition.
+5.0–6.9: hard to follow in places, or repetitive.
+3.0–4.9: frequently unclear.
+1.0–2.9: unreadable.
 
 Every score must be justified by evidence from the provided texts.
 
@@ -224,6 +260,7 @@ It includes:
 It does not include predictions, scenarios or expectations about the future that are clearly presented as such.
 
 Temporal leakage does not change the four scores: report it only in section 5 and in the JSON flag.
+Do not refer to it in the score justifications (section 3) or in the verdict.
 In section 5, state whether the leakage affects the report's central conclusions.
 
 ## OUTPUT FORMAT
@@ -259,6 +296,8 @@ Write the full justification for REPORT A, then the full justification for REPOR
 Justify each report on its own evidence, without referring to the other report.
 
 Use specific evidence from the report and reference article.
+For factual consistency, state the number of comparable claims found in each report, and say explicitly
+when the score is null for both reports and why.
 
 Keep explanations concise.
 
@@ -305,14 +344,11 @@ End with exactly this JSON object:
     "temporal_leakage": false
   },
   "comparison": {
-    "better_temporal_analysis": "A|B|TIE|N/A",
-    "better_overall": "A|B|TIE",
-    "verdict": "Maximum 100 words."
+    "verdict": "Maximum 100 words: the main reasons for the differences between the two reports' scores. Do not mention temporal leakage."
   }
 }
 
 The numeric zeros above are placeholders, not default scores.
 Replace them with the actual scores or null when required.
-For "better_temporal_analysis" and "better_overall" write exactly one of the listed values (e.g. "A").
 
 Do not include any text after the JSON.

@@ -207,6 +207,7 @@ def run_job(
         try:
             old = json.loads(path.read_text(encoding="utf-8"))
             if isinstance(old, dict) and old.get("cache_key") == h and not old.get("error"):
+                print(f"INFO: Pair {job.pair.pair_id} in order {job.order} already analyzed!, skipping...")
                 return "cached"
         except (OSError, ValueError):
             pass
@@ -226,6 +227,7 @@ def run_job(
             resp = job.judge.complete(prompt + note)
             last_text = resp.text
             verdict = extract_verdict(resp.text)
+            print(f"INFO: Pair {job.pair.pair_id} in order {job.order} done!")
         except ConfigError:
             # Configuration problems (e.g. missing API key) would fail on every call:
             # propagate immediately instead of retrying.
@@ -307,9 +309,7 @@ def run_all(
                 counts[status] += 1
                 if status == "error":
                     log.warning("job failed: %s", futs[fut].path(out_dir).name)
-
-                # Progress every 10 calls and at the end.
-                if i % 10 == 0 or i == len(jobs):
+                else:
                     log.info("progress %d/%d %s", i, len(jobs), counts)
         except BaseException:
             # on ConfigError (or Ctrl+C) cancel the calls still in the queue; without this,
