@@ -22,7 +22,7 @@ data = tj.PairDataset.from_records([
 ])
 
 # Imposta la giuria con i parametri
-juries = tj.Evaluator(judges, prompt, labels=("PRE", "POST"), orders=("AB", "BA"))
+juries = tj.Evaluator(judges, prompt, labels=("PRE", "POST"), orders=("AB", "BA"), reps=1)
 
 # Avvia la valutazione
 run = juries.evaluate(data, out_dir="results/exp2") # crea la cartella con i JSON, token richiesti
