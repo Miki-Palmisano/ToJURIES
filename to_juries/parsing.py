@@ -7,7 +7,7 @@ import json
 import re
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 
 
 # =============================================================================
@@ -20,6 +20,7 @@ Score = Annotated[float, Field(ge=1.0, le=10.0)]
 Count = Annotated[int, Field(ge=0)]
 # The only accepted answers for "which report is better".
 Choice = Literal["A", "B", "TIE"]
+TemporalChoice = Literal["A", "B", "TIE", "N/A"]
 # The four dimensions scored by the judges (names as in the prompt's JSON).
 DIMS = ("factual_consistency", "time_series_analysis", "central_argument", "language_quality")
 
@@ -47,14 +48,17 @@ class ReportScores(BaseModel):
     temporal_leakage: bool | None = None
 
 
-# Common spellings of a tie, mapped to "TIE".
-_TIE_ALIASES = {"TIE", "TIED", "DRAW", "EQUAL"}
+class Comparison(BaseModel):
+    better_overall: Choice | None = None
+    better_temporal_analysis: TemporalChoice | None = None
+    verdict: str | None = None
 
 
 class Verdict(BaseModel):
     # The two reports are required; the comparison is optional.
     report_A: ReportScores
     report_B: ReportScores
+    comparison: Comparison | None = None
 
 
 # =============================================================================

@@ -67,7 +67,7 @@ def to_frames(
                language, mean, overall), with the columns of the job, ``position``, ``system``,
                ``dimension`` and ``score`` (NaN if the dimension is null);
              - flags: one row per report and call, with ``major_contradictions``,
-               ``temporal_leakage`` and ``better_overall`` (the winning label, "TIE" or None)
+               ``temporal_leakage``, ``better_overall`` and ``better_temporal_analysis``
     """
     # srows -> rows of the scores table, frows -> rows of the flags table.
     srows, frows = [], []
@@ -100,24 +100,21 @@ def to_frames(
             for k, x in values.items():
                 srows.append({**base, "dimension": DIM_LABEL[k], "score": x})
 
-            # One flags row per report (better_overall is added below, once per call).
             frows.append({**base, "major_contradictions": sc.major_contradictions,
                           "temporal_leakage": sc.temporal_leakage})
 
         # --- Final verdict of the call ---------------------------------------
         # `comparison` may be missing or null: fall back to an empty dict.
         comp = v.get("comparison") or {}
-        win = comp.get("better_overall")
-
-        # "A"/"B" -> mapped back to the winning label; "TIE" stays as is;
-        # anything else (missing or invalid) -> None.
-        winner = system_of(win, job["order"], systems) if win in ("A", "B") else (
-            "TIE" if win == "TIE" else None)
-
-        # The verdict belongs to the whole call: write it on the two flags rows
-        # just appended for this call (positions A and B).
-        for f in frows[-2:]:
-            f["better_overall"] = winner
+        for field, special_choices in (("better_overall", ("TIE",)),
+                                       ("better_temporal_analysis", ("TIE", "N/A"))):
+            choice = comp.get(field)
+            if choice in ("A", "B"):
+                winner = system_of(choice, job["order"], systems)
+            else:
+                winner = choice if choice in special_choices else None
+            for row in frows[-2:]:
+                row[field] = winner
     scores = pd.DataFrame(srows)
 
     # Null or non-numeric scores become NaN, so the column is numeric.

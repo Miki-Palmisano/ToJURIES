@@ -370,6 +370,16 @@ def load_records(
             continue
         if reps is not None and not (isinstance(job.get("rep"), int) and 0 <= job["rep"] < reps):
             continue
+        # Older runs kept the comparison only in the original response.
+        raw_text = r.get("raw_text")
+        verdict = r["verdict"]
+        if isinstance(verdict, dict) and "comparison" not in verdict and isinstance(raw_text, str):
+            try:
+                comparison = extract_verdict(raw_text).comparison
+            except ParseError:
+                comparison = None
+            if comparison is not None:
+                verdict["comparison"] = comparison.model_dump()
         recs.append(r)
     return recs
 

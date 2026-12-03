@@ -51,7 +51,7 @@ class Run:
         Analyse the results saved in the folder (local, no calls to the models, no tokens used).
         Writes report.md and the CSV tables into the folder.
         :return: the main tables: ``scores``, ``summary``, ``gain_stats``, ``agreement``,
-                 ``flags`` and ``votes`` (pandas DataFrames)
+                 ``flags``, ``votes`` and ``temporal_votes`` (pandas DataFrames)
         :raises RuntimeError: if the folder has no successful calls
         """
         # Options and judges are not passed: the analysis reads them from config.json in the folder.

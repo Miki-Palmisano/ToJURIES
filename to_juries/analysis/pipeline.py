@@ -119,34 +119,31 @@ def _agreement(
 # 4. JUDGES' FLAGS
 # =============================================================================
 
-def _flags(flags: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _flags(flags: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """
     Summarise the warnings reported by the judges in the final JSON.
     :param flags: one row per report and call, with ``judge``, ``system``, ``position``,
-                  ``major_contradictions``, ``temporal_leakage`` and ``better_overall``
-    :return: a tuple of two tables:
+                  contradictions, leakage and the two comparison fields
+    :return: a tuple of three tables:
              - per judge and label: ``n_reports``, total ``major_contradictions`` and ``leakage_pct``
-               (percentage of reports with temporal leakage);
-             - per judge: how many times ``better_overall`` indicates each label, TIE or "n/a"
-               (counted once per call)
+               (percentage among reports with a known leakage flag);
+             - one vote table per comparison field, counted once per call
     """
     # Table 1: per judge and system
     #   - n_reports: number of reports rated
     #   - major_contradictions: total major contradictions flagged
-    #   - leakage_pct: % of reports with temporal leakage (boolean -> mean * 100)
+    # Missing leakage flags are excluded from the denominator.
     summ = (flags.groupby(["judge", "system"])
             .agg(n_reports=("pair_id", "size"), major_contradictions=("major_contradictions", "sum"),
-                 leakage_pct=("temporal_leakage", lambda s: 100 * s.astype(bool).mean()))
+                 leakage_pct=("temporal_leakage", lambda s: 100 * s.dropna().astype(float).mean()))
             .reset_index())
 
-    # Table 2: count of `better_overall` verdicts per judge.
-    # Each call produces two rows (position A and B) with the same verdict:
-    # filtering on "A" counts each call only once.
-    # Missing verdicts are labelled "n/a" so they are not dropped by the groupby.
-    votes = (flags[flags["position"] == "A"]  # one row per call (the verdict is the same for A and B)
-             .assign(better_overall=lambda d: d["better_overall"].fillna("n/a"))
-             .groupby(["judge", "better_overall"]).size().rename("count").reset_index())
-    return summ, votes
+    # Use one row per call and keep missing votes distinct from an explicit "N/A".
+    calls = flags.loc[flags["position"] == "A", ["judge", "better_overall", "better_temporal_analysis"]]
+    calls = calls.fillna("n/a")
+    votes = calls.groupby(["judge", "better_overall"]).size().rename("count").reset_index()
+    temporal_votes = calls.groupby(["judge", "better_temporal_analysis"]).size().rename("count").reset_index()
+    return summ, votes, temporal_votes
 
 # =============================================================================
 # 5. MAIN FUNCTION
@@ -172,7 +169,8 @@ def analyze(
              ``gain_stats`` (statistics of the gain per judge and dimension; the jury also has the
              bootstrap interval ``ci_low_boot`` / ``ci_high_boot``),
              ``agreement`` (agreement between judges),
-             ``flags`` (contradictions and leakage) and ``votes`` (``better_overall`` counts)
+             ``flags`` (contradictions and leakage), ``votes`` (``better_overall`` counts),
+             and ``temporal_votes`` (``better_temporal_analysis`` counts)
     :raises RuntimeError: if the folder has no successful calls
     """
     # ---------------------------------------------------------------------
@@ -251,7 +249,7 @@ def analyze(
     # 5e. Agreement between judges and flags
     # ---------------------------------------------------------------------
     agreement = _agreement(gains, judges)
-    flag_summary, votes = _flags(flags)
+    flag_summary, votes, temporal_votes = _flags(flags)
 
     # ---------------------------------------------------------------------
     # 5f. Readable, stable ordering of the tables
@@ -320,6 +318,7 @@ def analyze(
         # Section 4: flags and votes
         + "\n## Judges' flags\n\n" + _md(flag_summary)
         + "\n`better_overall` votes per judge:\n\n" + _md(votes)
+        + "\n`better_temporal_analysis` votes per judge:\n\n" + _md(temporal_votes)
 
         # Pointers to the detailed CSV files
         + "\nPer-pair scores: `scores.csv`, per-pair gains: `pair_gains.csv`, raw flags: `flags.csv`.\n",
@@ -329,4 +328,5 @@ def analyze(
     # 5j. Return value: the main DataFrames, for use in a notebook or other code
     # ---------------------------------------------------------------------
     return {"scores": scores, "summary": summary, "gain_stats": gain_stats,
-            "agreement": agreement, "flags": flag_summary, "votes": votes}
+            "agreement": agreement, "flags": flag_summary, "votes": votes,
+            "temporal_votes": temporal_votes}
