@@ -1,4 +1,4 @@
-"""The evaluation prompt. Only the five placeholders are filled; the text is never altered."""
+"""The evaluation prompt. Only the four placeholders are filled; the text is never altered."""
 
 # Enables modern type annotations (e.g. `str | Path`) on older Python versions.
 from __future__ import annotations
@@ -13,10 +13,10 @@ from pathlib import Path
 # 1. PLACEHOLDERS
 # =============================================================================
 
-# The five placeholders the prompt must contain, written as {NAME} in the text.
-PLACEHOLDERS = ("TASK_PROMPT", "ARTICLE_TEXT", "REPORT_A", "REPORT_B", "TASK_CUTOFF_DATE")
+# The four placeholders the prompt must contain, written as {NAME} in the text.
+PLACEHOLDERS = ("TASK_PROMPT", "ARTICLE_TEXT", "REPORT_A", "REPORT_B")
 
-# Regex matching exactly one of the five placeholders, e.g. "{REPORT_A}";
+# Regex matching exactly one of the four placeholders, e.g. "{REPORT_A}";
 # the name is captured in group 1. Other braces in the text (e.g. the JSON
 # example in the prompt) do not match and are left as they are.
 _PATTERN = re.compile(r"\{(" + "|".join(PLACEHOLDERS) + r")\}")
@@ -34,7 +34,7 @@ _PROMPTS_PACKAGE = f"{__package__ or 'to_juries'}.prompts"
 class Prompt:
     """``Prompt(text)``, ``Prompt.from_file(path)`` or ``Prompt.default()``.
 
-    The text must contain {TASK_PROMPT}, {ARTICLE_TEXT}, {REPORT_A}, {REPORT_B}, {TASK_CUTOFF_DATE}
+    The text must contain {TASK_PROMPT}, {ARTICLE_TEXT}, {REPORT_A}, {REPORT_B}
     and must ask for the final JSON object (report_A / report_B ...) that the library reads.
     """
 
@@ -43,7 +43,7 @@ class Prompt:
             text: str
     ) -> None:
         """
-        Create a prompt from its text, checking that all five placeholders are present.
+        Create a prompt from its text, checking that all four placeholders are present.
         :param text: full text of the prompt
         :raises TypeError: if ``text`` is not a string
         :raises ValueError: if one or more placeholders are missing
@@ -97,17 +97,15 @@ class Prompt:
             *,
             task_prompt: str,
             reference: str,
-            cutoff: str,
             report_a: str,
             report_b: str
     ) -> str:
         """
-        Fill the five placeholders of the prompt for one call, leaving the rest of the text unchanged.
+        Fill the four placeholders of the prompt for one call, leaving the rest of the text unchanged.
         The substitution is done in a single pass: if a report contains something like "{REPORT_B}",
         it is not replaced again.
         :param task_prompt: research task, replaces {TASK_PROMPT}
         :param reference: expert reference article, replaces {ARTICLE_TEXT}
-        :param cutoff: evaluation cutoff date, replaces {TASK_CUTOFF_DATE}
         :param report_a: text shown as REPORT A, replaces {REPORT_A}
         :param report_b: text shown as REPORT B, replaces {REPORT_B}
         :return: the prompt ready to be sent to the judge
@@ -115,7 +113,7 @@ class Prompt:
         # (The `*` makes all arguments keyword-only, so REPORT A and B cannot be swapped by position.)
         # Placeholder name -> value for this call.
         values = {"TASK_PROMPT": task_prompt, "ARTICLE_TEXT": reference, "REPORT_A": report_a,
-                  "REPORT_B": report_b, "TASK_CUTOFF_DATE": cutoff}
+                  "REPORT_B": report_b}
 
         # single pass: text that itself contains "{REPORT_B}" is never re-substituted
         # (unlike chained str.replace calls). Using a function as replacement also means

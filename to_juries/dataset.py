@@ -19,7 +19,6 @@ class Pair:
     pair_id: str  # unique identifier of the pair
     task_prompt: str  # the task both systems had to carry out
     reference_text: str  # reference material the judges compare the reports against
-    cutoff: str  # temporal cutoff (used to check temporal leakage)
     first_text: str  # first system (e.g. PRE)
     second_text: str  # second system (e.g. POST)
 
@@ -71,7 +70,7 @@ def _pair_from_row(
     Build one :class:`Pair` from a dict. Each text can be given inline (e.g. ``first_text``)
     or as a file path (e.g. ``first_file``); the inline text wins if both are present.
     The same applies to ``task_prompt``/``task_file`` and ``reference_*``.
-    :param row: record with ``pair_id``, ``cutoff`` and the texts (or their file paths)
+    :param row: record with ``pair_id`` and the texts (or their file paths)
     :param base: folder used to resolve relative file paths
     :param where: label of the record (e.g. "record 3"), used in error messages
     :return: the pair, with all the texts loaded
@@ -101,11 +100,7 @@ def _pair_from_row(
         # (inline texts were already stripped in step 1, texts from files are not).
         texts[field] = value.strip() if field == "task_prompt" else value
 
-    # cutoff is required: without it the judge cannot assess temporal leakage.
-    cutoff = str(row.get("cutoff") or "").strip()
-    if not cutoff:
-        raise ValueError(f"{where} (pair {pid}): empty cutoff")
-    return Pair(pair_id=pid, cutoff=cutoff, **texts)
+    return Pair(pair_id=pid, **texts)
 
 # =============================================================================
 # 4. THE DATASET
@@ -117,8 +112,8 @@ class PairDataset(Sequence):
     """A list of :class:`Pair`.
 
     Build it with :meth:`from_records` (list of dicts defined in your script) or
-    :meth:`from_json` (a JSON file with the same records). Per pair: ``pair_id``, ``cutoff`` and,
-    for each of task / reference / frist (first system) / second (second system), either
+    :meth:`from_json` (a JSON file with the same records). Per pair: ``pair_id`` and,
+    for each of task / reference / first (first system) / second (second system), either
     the text (``task_prompt``, ``reference_text``, ``first_text``, ``second_text``) or a
     file path (``task_file``, ``reference_file``, ``first_file``, ``second_file``).
     Relative paths are resolved against the JSON file's folder (or ``base_dir``).

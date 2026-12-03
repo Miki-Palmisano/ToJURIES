@@ -79,7 +79,7 @@ class Job:
         if self.order == "BA":
             a, b = b, a
         return self.prompt.render(task_prompt=self.pair.task_prompt, reference=self.pair.reference_text,
-                                  cutoff=self.pair.cutoff, report_a=a, report_b=b)
+                                  report_a=a, report_b=b)
 
     def hash(
             self,

@@ -1,6 +1,6 @@
 # To_JURIES
 
-Confronta due report (es. PRE vs POST) con giudici LLM (GPT, Gemini) rispetto a un articolo di riferimento, usando **il tuo prompt di valutazione, senza modifiche** (`to_juries/prompts/evaluation.md`). Vengono sostituiti solo i cinque segnaposto (`{TASK_PROMPT}`, `{ARTICLE_TEXT}`, `{REPORT_A}`, `{REPORT_B}`, `{TASK_CUTOFF_DATE}`).
+Confronta due report (es. PRE vs POST) con giudici LLM (GPT, Gemini) rispetto a un articolo di riferimento, usando **il tuo prompt di valutazione, senza modifiche** (`to_juries/prompts/evaluation.md`). Vengono sostituiti solo i quattro segnaposto (`{TASK_PROMPT}`, `{ARTICLE_TEXT}`, `{REPORT_A}`, `{REPORT_B}`).
 
 ## Uso
 
@@ -10,10 +10,10 @@ Le chiamate riuscite sono in cache: rilanciando sulla stessa cartella si ripeton
 
 Opzioni di `Evaluator`: `systems`, `orders`, `reps`, `concurrency`, `max_retries`, `bootstrap`, `alpha`, `seed`. Per un altro modello basta una sottoclasse di `rj.Provider` con il metodo `complete(prompt)`.
 
-Il prompt deve contenere `{TASK_PROMPT}`, `{ARTICLE_TEXT}`, `{REPORT_A}`, `{REPORT_B}`, `{TASK_CUTOFF_DATE}` e chiedere il JSON finale con `report_A`/`report_B`; vengono sostituiti solo questi segnaposto.
+Il prompt deve contenere `{TASK_PROMPT}`, `{ARTICLE_TEXT}`, `{REPORT_A}`, `{REPORT_B}` e chiedere il JSON finale con `report_A`/`report_B`.
 
-## CSV
-`pair_id, task_prompt (o task_file), reference_file, cutoff, baseline_file, candidate_file`
+## Dataset JSON
+Ogni voce contiene `pair_id`, `task_prompt` (o `task_file`), `reference_file`, `first_file` e `second_file`.
 
 ## Output (`results/`)
 `report.md`, `summary.json`, `scores_long.csv`, `pair_gains.csv`, `per_judge.csv`, `jury.csv`, `order_effects.csv`, `agreement.csv`, `flags.csv`.
